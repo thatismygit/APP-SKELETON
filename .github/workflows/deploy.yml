@@ -43,18 +43,46 @@ jobs:
       - name: Validate application
         run: node --check server.js
 
+
       # 3. Build Docker image
       - name: Build Docker image
         run: docker build -t app-skeleton:${{ github.sha }} .
 
-      # Deployment steps are skipped for pull requests.
-      # They run only for pushes and manual workflow dispatches.
+      
+      
+      # Debug GitHub OIDC claims before AWS authentication
+      - name: Debug GitHub OIDC claims
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+
+          TOKEN=$(curl -fsS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
+            | jq -r '.value')
+
+          export OIDC_TOKEN="$TOKEN"
+
+          python3 -c '
+          import base64, json, os
+          payload = os.environ["OIDC_TOKEN"].split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+          print(json.dumps({
+              "iss": claims.get("iss"),
+              "aud": claims.get("aud"),
+              "sub": claims.get("sub")
+          }, indent=2))
+          '
+
+      # 4. Configure AWS credentials using OIDC
       - name: Configure AWS credentials using OIDC
         if: github.event_name != 'pull_request'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+
 
       # 4. Authenticate with Amazon ECR
       - name: Login to Amazon ECR
