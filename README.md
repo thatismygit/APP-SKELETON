@@ -22,6 +22,7 @@ This repository demonstrates an end-to-end DevOps workflow: configure an applica
 - [AWS authentication with GitHub OIDC](#aws-authentication-with-github-oidc)
 - [Deployment to EC2 through SSM](#deployment-to-ec2-through-ssm)
 - [Health and readiness verification](#health-and-readiness-verification)
+- [Screenshots and deployment evidence](#screenshots-and-deployment-evidence)
 - [GitHub repository variables](#github-repository-variables)
 - [Initial setup and deployment](#initial-setup-and-deployment)
 - [Operational commands](#operational-commands)
@@ -514,6 +515,24 @@ curl -i http://<EC2-PUBLIC-IP>:3000/api/ready
 
 Expected successful HTTP status: `200 OK` for both endpoints.
 
+## Screenshots and deployment evidence
+
+The following screenshots provide visual evidence of the application running on the EC2 instance and the GitHub Actions deployment workflow completing successfully. The image files are stored in `docs/images/` so GitHub can render them directly in this README.
+
+### Live application dashboard
+
+The dashboard screenshot shows the Ops Starter application accessible through the EC2 public address. It displays the service as live and ready, shows the `dev` environment and `ap-south-1` region, identifies the EC2 instance, and indicates that all three required runtime values are configured.
+
+![Ops Starter application dashboard showing the live service and ready status](https://github.com/user-attachments/assets/83e0a681-8227-4198-9f2c-08416388586c)
+
+### Successful GitHub Actions deployment
+
+The GitHub Actions screenshot shows a successful **Build and Deploy to AWS** run. The completed stages include Git SHA-256 configuration, source checkout, Node.js setup and validation, Docker image build, GitHub OIDC authentication, ECR login and image publishing, and deployment to EC2 through SSM.
+
+![GitHub Actions workflow showing successful build, ECR push, and SSM deployment](https://github.com/user-attachments/assets/ef963d51-6fa7-4cb4-86c5-aed0655adfbc)
+
+> These screenshots are deployment evidence from the development environment. They are illustrative records of the shown run and environment; they do not replace checking the latest workflow result, application endpoints, or AWS resource status.
+
 ---
 
 ## GitHub repository variables
@@ -731,7 +750,3 @@ Until that enhancement is implemented, a manual recovery can redeploy a previous
 - The current deployment implementation replaces the existing container before validating the replacement; automated rollback is a planned improvement, not a currently implemented feature.
 
 ---
-
-## License
-
-No license is specified in this project yet. Add a `LICENSE` file if you intend to define permissions for reuse and redistribution.
